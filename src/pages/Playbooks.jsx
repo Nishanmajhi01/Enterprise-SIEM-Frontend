@@ -275,11 +275,11 @@ export default function Playbooks(){
 
                         <div className="mt-4 space-y-2 text-gray-300 text-sm">
 
-                            <p>🎯 Trigger: <span className="text-cyan-300">{playbook.triggerType}</span></p>
+                            <p><strong className="font-medium text-gray-400">Trigger:</strong> <span className="text-cyan-300">{playbook.triggerType}</span></p>
 
-                            <p>⚠ Severity: <span className="text-purple-300">{playbook.severity}</span></p>
+                            <p><strong className="font-medium text-gray-400">Severity:</strong> <span className="text-purple-300">{playbook.severity}</span></p>
 
-                            <p>⚡ Action: <span className="text-red-400 font-bold">{playbook.action}</span> <span className="text-xs text-gray-400">({playbook.action === "BLOCK_IP" ? playbook.firewallApproved ? "Approved" : "Approval required" : playbook.action === "UNBLOCK_IP" ? "Manual response only" : "Simulated action"})</span></p>
+                            <p><strong className="font-medium text-gray-400">Action:</strong> <span className="text-red-400 font-bold">{playbook.action}</span> <span className="text-xs text-gray-400">({playbook.action === "BLOCK_IP" ? playbook.firewallApproved ? "Approved" : "Approval required" : playbook.action === "UNBLOCK_IP" ? "Manual response only" : "Simulated action"})</span></p>
 
                             {isAdmin && playbook.action === "BLOCK_IP" && playbook.triggerType === "BRUTE_FORCE" && playbook.severity === "HIGH" && (
                                 <button type="button" className="rounded border border-cyan-400/40 px-3 py-1 text-cyan-200"
