@@ -6,6 +6,21 @@ export default function IncidentDetails() {
   const { id } = useParams();
 
   const [incident, setIncident] = useState(null);
+  const [playbookNames, setPlaybookNames] = useState({});
+  useEffect(() => {
+    const controller = new AbortController();
+    setPlaybookNames({});
+    api.get("/playbooks", { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) {
+          setPlaybookNames(Object.fromEntries(
+            (data.playbooks || []).map(playbook => [String(playbook.id), playbook.name])
+          ));
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [id]);
   const [workspaceRole, setWorkspaceRole] = useState(null);
   const canManage = workspaceRole === "ADMIN" || workspaceRole === "ANALYST";
   useEffect(() => {
@@ -840,7 +855,7 @@ export default function IncidentDetails() {
                 <strong>Playbook:</strong>{" "}
                 {action.details?.playbook ||
                   (action.details?.playbookId != null
-                    ? `Playbook #${action.details.playbookId}`
+                    ? (playbookNames[String(action.details.playbookId)] || `Playbook #${action.details.playbookId} (name unavailable)`)
                     : action.details?.mode === "MANUAL" ? "Not applicable (manual)" : "Unknown")}
               </p>
 
