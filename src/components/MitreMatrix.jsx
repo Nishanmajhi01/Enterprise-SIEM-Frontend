@@ -67,7 +67,7 @@ text-cyan-400
 mb-6
 ">
 
-🛡 MITRE ATT&CK Matrix
+MITRE ATT&CK Matrix
 
 </h2>
 
@@ -75,7 +75,7 @@ mb-6
 
 <div className="
 grid
-grid-cols-5
+grid-cols-1 sm:grid-cols-2 xl:grid-cols-5
 gap-5
 ">
 
