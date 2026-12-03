@@ -34,7 +34,21 @@ export default function IncidentDetails() {
     return () => { active = false; };
   }, []);
   const [containAction, setContainAction] = useState("");
-  const [target, setTarget] = useState("");
+  const [reason, setReason] = useState("");
+  const [integration, setIntegration] = useState(null);
+  const [firewallNotice, setFirewallNotice] = useState("");
+  const [responding, setResponding] = useState(false);
+
+  useEffect(() => {
+    if (!canManage) return;
+    const controller = new AbortController();
+    api.get("/firewalls/response-options", { signal: controller.signal })
+      .then(({ data }) => setIntegration(data.integration))
+      .catch(() => {
+        if (!controller.signal.aborted) setFirewallNotice("Firewall response options are unavailable.");
+      });
+    return () => controller.abort();
+  }, [canManage]);
 
   const status = String(incident?.status || "").toUpperCase();
   const isClosed = status === "CLOSED";
@@ -127,42 +141,27 @@ export default function IncidentDetails() {
   // EXECUTE CONTAINMENT
   // ==========================================
 
-  const containIncident = async () => {
-    if (!canManage) return;
-    if (!canContain) return;
-
-    if (!containAction || !target.trim()) {
-      alert("Please select an action and enter a target.");
-      return;
-    }
-
-    const confirmed = window.confirm(
-      `Execute ${containAction} against ${target}? ` +
-        "This may change firewall rules or affect a host."
-    );
-
-    if (!confirmed) return;
-
+  const containIncident = async event => {
+    event.preventDefault();
+    if (!canManage || !integration || !containAction || !reason.trim() || responding) return;
+    const target = incident.sourceIP;
+    if (!window.confirm(`Execute ${containAction} for ${target} using ${integration.name}?`)) return;
+    setResponding(true);
+    setFirewallNotice("");
     try {
-      await api.patch(`/incidents/${id}/contain`, {
-        action: containAction,
-        target: target.trim(),
+      const { data } = await api.patch(`/incidents/${id}/contain`, {
+        integrationId: integration.id, action: containAction, target, reason
       });
-
+      setFirewallNotice([data.status, data.verification, data.error || data.message].filter(Boolean).join(" · "));
+      setReason("");
+    } catch (error) {
+      const result = error.response?.data;
+      setFirewallNotice(result?.message || result?.error || "Unable to confirm execution. Review response history before retrying.");
+    } finally {
       await loadIncident();
-
-      setContainAction("");
-      setTarget("");
-    } catch (err) {
-      console.error("Containment failed:", err);
-      alert(
-        err.response?.data?.message ||
-          "Failed to execute containment."
-      );
+      setResponding(false);
     }
   };
-
-  // ==========================================
 
   // ==========================================
   // RECORD MANUAL CONTAINMENT
@@ -766,75 +765,30 @@ export default function IncidentDetails() {
           Response Actions
         </h2>
 
-        {canManage && <div className="mt-4 flex flex-wrap items-center gap-3">
-
-          {/* ACTION SELECTOR */}
-
-          <select
-            className="bg-black border border-white/20 p-2 rounded text-white disabled:opacity-40"
-            value={containAction}
-            disabled={isClosed}
-            onChange={(e) =>
-              setContainAction(e.target.value)
-            }
-          >
-            <option value="">
-              Select Action
-            </option>
-
-            <option value="BLOCK_IP">
-              Block IP
-            </option>
-
-            <option value="DISABLE_ACCOUNT">
-              Disable Account
-            </option>
-
-            <option value="ISOLATE_HOST">
-              Isolate Host
-            </option>
-
-            <option value="KILL_PROCESS">
-              Kill Process
-            </option>
-          </select>
-
-          {/* TARGET INPUT */}
-
-          <input
-            className="bg-black border border-white/20 p-2 rounded text-white disabled:opacity-40"
-            placeholder="Target"
-            value={target}
-            disabled={isClosed}
-            onChange={(e) =>
-              setTarget(e.target.value)
-            }
-          />
-
-          {/* EXECUTE CONTAINMENT BUTTON */}
-
-          <button
-            type="button"
-            className={`
-              px-4
-              py-2
-              rounded
-              font-semibold
-              ${
-                isClosed
-                  ? "bg-gray-700 text-gray-400 cursor-not-allowed opacity-50"
-                  : "bg-red-600 hover:bg-red-700 text-white cursor-pointer"
-              }
-            `}
-            disabled={true}
-            onClick={undefined}
-          >
-            {isClosed
-              ? "Incident Closed"
-              : "Execute Containment"}
-          </button>
-
-        </div>}
+        {canManage && !integration && <p className="mt-3 text-slate-400">An enabled workspace firewall is required.</p>}
+        {canManage && integration && (
+          <form className="mt-4 grid gap-3 md:grid-cols-2" onSubmit={containIncident}>
+            <p className="md:col-span-2">{integration.name} · Target {incident.sourceIP || "unavailable"}</p>
+            <label>Firewall action
+              <select className="ml-2 rounded border border-white/20 bg-black p-2" required
+                value={containAction} onChange={event => setContainAction(event.target.value)}>
+                <option value="">Select action</option>
+                <option value="BLOCK_IP" disabled={isFinalized}>Block IP</option>
+                <option value="UNBLOCK_IP">Unblock IP</option>
+              </select>
+            </label>
+            <label>Response reason
+              <input className="ml-2 rounded border border-white/20 bg-black p-2" required
+                maxLength={1000} value={reason} onChange={event => setReason(event.target.value)} />
+            </label>
+            <button className="justify-self-start rounded bg-red-700 px-4 py-2 disabled:opacity-40"
+              disabled={responding || !incident.sourceIP || (isFinalized && containAction === "BLOCK_IP")}>
+              {responding ? "Verifying…" : "Execute firewall response"}
+            </button>
+            <p className="text-sm text-slate-400">Verification checks table membership. Traffic enforcement requires a separate traffic test.</p>
+          </form>
+        )}
+        {firewallNotice && <p role="status" className="mt-4 text-amber-200">{firewallNotice}</p>}
 
         {/* ==================================
             RESPONSE ACTION HISTORY
@@ -885,7 +839,9 @@ export default function IncidentDetails() {
               <p>
                 <strong>Simulated:</strong>{" "}
 
-                {action.details?.simulated === false
+                {action.firewallIntegrationId
+                  ? "Firewall execution record"
+                  : action.details?.simulated === false
                   ? "No - Real action"
                   : action.details?.simulated === true
                     ? "Yes - Simulation"
@@ -894,7 +850,7 @@ export default function IncidentDetails() {
 
               <p>
                 <strong>Result:</strong>{" "}
-                {action.details?.message || "N/A"}
+                {[action.details?.verification, action.details?.error || action.details?.message, action.details?.reason].filter(Boolean).join(" · ") || "N/A"}
               </p>
 
               {action.createdAt && (
