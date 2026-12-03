@@ -56,7 +56,7 @@ Threat Intelligence
 
 <div className="
 grid
-grid-cols-3
+grid-cols-1 md:grid-cols-2 xl:grid-cols-3
 gap-6
 ">
 
@@ -69,9 +69,6 @@ threats.map((threat,index)=>(
 
 key={index}
 
-whileHover={{
-scale:1.05
-}}
 
 className="
 bg-black/40
@@ -88,17 +85,20 @@ shadow-xl
 
 <div className="
 flex
+flex-wrap
+items-start
+gap-3
 justify-between
 ">
 
 
 <h2 className="
-text-xl
-font-bold
+text-lg
+font-semibold
 text-white
 ">
 
-🔥 {threat.name || threat.attackType}
+{threat.name || threat.attackType}
 
 </h2>
 
@@ -125,7 +125,7 @@ text-gray-300
 
 
 <p>
-🎯 MITRE Technique
+MITRE Technique
 <br/>
 
 <span className="text-cyan-300">
@@ -139,7 +139,7 @@ text-gray-300
 
 
 <p>
-⚔ MITRE Tactic
+MITRE Tactic
 <br/>
 
 <span className="text-purple-300">
@@ -153,7 +153,7 @@ text-gray-300
 
 
 <p>
-🌐 Source
+Source IP
 <br/>
 
 {threat.sourceIP || "Unknown"}
