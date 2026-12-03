@@ -77,7 +77,9 @@ const css = `
 export default function MainLayout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [role, setRole] = useState(null);
-  const visibleGroups = groups.map(group => ({ ...group, links: group.links.filter(([name]) => name === "Reports" ? ["ADMIN","ANALYST"].includes(role) : role === "ADMIN" || !["Playbooks", "Users"].includes(name) || (role === "ANALYST" && name === "Playbooks")) })).filter(group => group.links.length);
+  const restricted = { "/devices": ["ADMIN","ANALYST"], "/my-incidents": ["ADMIN","ANALYST"], "/playbooks": ["ADMIN","ANALYST"], "/users": ["ADMIN"], "/reports": ["ADMIN","ANALYST"] };
+  const allowed = path => !restricted[path] || restricted[path].includes(role);
+  const visibleGroups = groups.map(group => ({ ...group, links: group.links.filter(([,path]) => allowed(path)) })).filter(group => group.links.length);
   const location = useLocation();
   const navigate = useNavigate();
   const page = visibleGroups.flatMap(group => group.links).find(([,path]) => location.pathname === path || (path === "/incidents" && location.pathname.startsWith("/incidents/")));
@@ -91,8 +93,8 @@ export default function MainLayout({ children }) {
       <div className="soc-sidebar-foot">SIEM Operations Console · v1.0</div>
     </aside>
     <div className="soc-main-wrap">
-      <header className="soc-topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="soc-mobile-toggle" aria-label="Toggle navigation" onClick={()=>setMenuOpen(v=>!v)}>☰</button><div><div className="soc-topbar-title">{page?.[0] || "Investigation Workspace"}</div><div className="soc-topbar-sub">Security operations / {page?.[0] || "Investigation"}</div></div></div><div className="soc-topbar-right"><WorkspaceSelector onRoleChange={setRole} /><AssignmentBell /><button className="soc-signout" onClick={()=>navigate("/change-password")}>Password</button><span className="soc-environment">● {role || "SOC"} Workspace</span><button className="soc-signout" onClick={signOut}>Sign out ↗</button></div></header>
-      <main className="soc-main">{location.pathname === "/reports" && !["ADMIN","ANALYST"].includes(role) ? <p role="status">{role ? "Access denied. Reports are available to administrators and analysts only." : "Select a workspace or wait for permissions to load."}</p> : children}</main>
+      <header className="soc-topbar"><div style={{display:"flex",alignItems:"center",gap:12}}><button className="soc-mobile-toggle" aria-label="Toggle navigation" onClick={()=>setMenuOpen(v=>!v)}>☰</button><div><div className="soc-topbar-title">{page?.[0] || "Investigation Workspace"}</div><div className="soc-topbar-sub">Security operations / {page?.[0] || "Investigation"}</div></div></div><div className="soc-topbar-right"><WorkspaceSelector onRoleChange={setRole} />{["ADMIN","ANALYST"].includes(role) && <AssignmentBell />}<button className="soc-signout" onClick={()=>navigate("/change-password")}>Password</button><span className="soc-environment">● {role || "SOC"} Workspace</span><button className="soc-signout" onClick={signOut}>Sign out ↗</button></div></header>
+      <main className="soc-main">{!allowed(location.pathname) ? <p role="status">{role ? "Insufficient workspace permissions" : "Waiting for workspace permissions."}</p> : children}</main>
     </div>
   </div>;
 }
