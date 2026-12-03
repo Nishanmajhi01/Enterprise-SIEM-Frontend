@@ -101,7 +101,7 @@ export default function Devices(){
             });
 
             setDevices(prev =>
-                prev.map(d => d.id === device.id ? res.data.device : d)
+                prev.map(d => d.id === device.id ? { ...d, ...res.data.device } : d)
             );
 
         } catch (err) {
@@ -121,8 +121,8 @@ export default function Devices(){
             const res = await api.patch(`/devices/${id}/regenerate-key`);
 
             setRevealedKey({
-                name: res.data.device.name,
-                apiKey: res.data.device.apiKey
+                name: devices.find(d => d.id === id)?.name || "Device",
+                apiKey: res.data.apiKey
             });
 
             fetchDevices();
@@ -153,10 +153,7 @@ export default function Devices(){
 
 
             <p className="text-gray-400 mb-6 text-sm max-w-2xl">
-                Register each VM/firewall that will forward logs to this SIEM
-                (via <code>POST /api/ingest</code> with the <code>x-api-key</code> header
-                shown below). Kali is the attacker box and does not need to be
-                registered — only the targets you collect logs from.
+                Connect authorized computers, servers and network devices to your workspace. Administrators can register devices and configure collectors using a unique API key.
             </p>
 
 
@@ -300,6 +297,7 @@ export default function Devices(){
                             <th className="p-4">IP Address</th>
                             <th className="p-4">Status</th>
                             <th className="p-4">Last Heartbeat</th>
+                            <th className="p-4">Connectivity</th>
                             <th className="p-4"></th>
                         </tr>
                     </thead>
@@ -308,7 +306,7 @@ export default function Devices(){
 
                         {devices.length === 0 && (
                             <tr>
-                                <td colSpan={6} className="p-6 text-center text-gray-400">
+                                <td colSpan={7} className="p-6 text-center text-gray-400">
                                     No devices registered yet
                                 </td>
                             </tr>
@@ -336,6 +334,7 @@ export default function Devices(){
                                         ? new Date(device.lastHeartbeat).toLocaleString()
                                         : "Never"}
                                 </td>
+                                <td className="p-4">{device.status === "DISABLED" ? "Disabled" : !device.lastHeartbeat ? "Never connected" : Date.now() - new Date(device.lastHeartbeat).getTime() <= 300000 ? "Recently seen" : "Stale heartbeat"}</td>
                                 <td className="p-4">
                                     {isAdmin && <button
                                         onClick={() => { if(window.confirm(`Regenerate the API key for ${device.name}? The existing collector key will stop working until updated.`)) handleRegenerate(device.id); }}
