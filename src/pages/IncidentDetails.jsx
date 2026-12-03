@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import api from "../services/api";
 
 export default function IncidentDetails() {
@@ -293,6 +293,10 @@ export default function IncidentDetails() {
       {/* ======================================
           PAGE HEADER
       ====================================== */}
+
+      <Link to="/incidents" className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/30 px-4 py-2 text-cyan-300 hover:bg-cyan-500/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400">
+        <span aria-hidden="true">←</span> Back to Incidents
+      </Link>
 
       <h1 className="text-4xl font-bold text-cyan-400">
         Incident Investigation
