@@ -21,6 +21,7 @@ export default function Register() {
     if (loading) return;
     setError("");
     if (password !== confirm) return setError("Passwords do not match.");
+    if (new TextEncoder().encode(password).length > 72) return setError("Password must not exceed 72 UTF-8 bytes.");
     setLoading(true);
     try {
       const { data } = await api.post("/public-signup", {
@@ -36,7 +37,7 @@ export default function Register() {
       saveToken(data.token);
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      setError(err.response?.data?.message || "Unable to create account. Please try again.");
+      setError(err.response?.status === 409 ? "An account with this email may already exist. Please sign in instead." : (err.response?.data?.message || "Unable to create account. Please try again."));
     } finally { setLoading(false); }
   }
 
