@@ -157,6 +157,22 @@ export default function Devices(){
             </p>
 
 
+            {isAdmin && (
+                <section className="rounded-2xl border border-cyan-400/30 bg-black/40 p-6 mb-8 space-y-3">
+                    <h2 className="text-xl font-bold text-cyan-300">Connect a Windows device</h2>
+                    <p className="text-sm text-gray-300">Windows x64 agent (preview). Install only on computers you are authorized to monitor.</p>
+                    <a href={import.meta.env.BASE_URL + "downloads/NexusSIEM-Windows-x64.zip"} download className="inline-block rounded-xl bg-cyan-500/80 px-4 py-3 font-bold text-black hover:bg-cyan-400">Download Windows Agent</a>
+                    <ol className="list-decimal pl-5 space-y-2 text-sm text-gray-300">
+                        <li>Register a Windows device below and securely copy its unique API key.</li>
+                        <li>Download and extract the ZIP. Open PowerShell as Administrator in the extracted folder.</li>
+                        <li>Run the installer with your SIEM HTTPS ingestion endpoint:</li>
+                    </ol>
+                    <pre className="overflow-x-auto rounded-lg bg-black/40 p-3 text-sm text-cyan-200">{'.\\Install.ps1 -IngestUrl https://YOUR-SIEM-HOST/api/ingest'}</pre>
+                    <p className="text-sm text-gray-300">Replace YOUR-SIEM-HOST with the actual server hostname. Enter the device key when prompted. Check the device heartbeat after installation.</p>
+                    <p className="text-xs text-yellow-300">Unsigned preview package. Validate the package before installation. HTTPS is required outside an isolated lab.</p>
+                </section>
+            )}
+
             {revealedKey && (
 
                 <div className="
