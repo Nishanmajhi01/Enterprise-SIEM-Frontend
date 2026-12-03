@@ -23,6 +23,7 @@ import ThreatIntel from "./pages/ThreatIntel";
 import IncidentDetails from "./pages/IncidentDetails";
 import IOC from "./pages/IOC";
 import Playbooks from "./pages/Playbooks";
+import FirewallIntegrations from "./pages/FirewallIntegrations";
 import Devices from "./pages/Devices";
 import Users from "./pages/Users";
 import ChangePassword from "./pages/ChangePassword";
@@ -361,6 +362,7 @@ element={
 
 
 
+<Route path="/firewalls" element={<ProtectedLayout><FirewallIntegrations /></ProtectedLayout>} />
 <Route path="/users" element={<ProtectedLayout><Users /></ProtectedLayout>} />
 <Route path="/change-password" element={<ProtectedLayout><ChangePassword /></ProtectedLayout>} />
 

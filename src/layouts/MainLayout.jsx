@@ -6,7 +6,7 @@ import { AssignmentBell } from "../pages/AssignmentWorkspace";
 const groups = [
   { title: "MONITOR", links: [["Overview", "/dashboard", "◫"], ["Alert Center", "/alerts", "◉"], ["Incidents", "/incidents", "▤"], ["Reports", "/reports", "▧"], ["My Assigned Incidents", "/my-incidents", "▣"]] },
   { title: "INTELLIGENCE", links: [["Threat Intelligence", "/threat-intel", "◎"], ["IOC Database", "/ioc", "◇"]] },
-  { title: "RESPONSE & ADMIN", links: [["Playbooks", "/playbooks", "⚙"], ["Log Sources", "/devices", "▣"], ["Users", "/users", "♙"]] }
+  { title: "RESPONSE & ADMIN", links: [["Playbooks", "/playbooks", "⚙"], ["Firewall Integrations", "/firewalls", "▦"], ["Log Sources", "/devices", "▣"], ["Users", "/users", "♙"]] }
 ];
 const css = `
 /* Unified enterprise SOC styling for existing functional pages */
@@ -77,7 +77,7 @@ const css = `
 export default function MainLayout({ children }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [role, setRole] = useState(null);
-  const restricted = { "/devices": ["ADMIN","ANALYST"], "/my-incidents": ["ADMIN","ANALYST"], "/playbooks": ["ADMIN","ANALYST"], "/users": ["ADMIN"], "/reports": ["ADMIN","ANALYST"] };
+  const restricted = { "/firewalls": ["ADMIN"], "/devices": ["ADMIN","ANALYST"], "/my-incidents": ["ADMIN","ANALYST"], "/playbooks": ["ADMIN","ANALYST"], "/users": ["ADMIN"], "/reports": ["ADMIN","ANALYST"] };
   const allowed = path => !restricted[path] || restricted[path].includes(role);
   const visibleGroups = groups.map(group => ({ ...group, links: group.links.filter(([,path]) => allowed(path)) })).filter(group => group.links.length);
   const location = useLocation();
