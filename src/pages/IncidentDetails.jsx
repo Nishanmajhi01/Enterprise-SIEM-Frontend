@@ -832,17 +832,22 @@ export default function IncidentDetails() {
               </p>
 
               <p>
+                <strong>Mode:</strong>{" "}
+                {action.details?.mode || (action.details?.playbook ? "AUTOMATIC" : "Unknown")}
+              </p>
+
+              <p>
                 <strong>Playbook:</strong>{" "}
-                {action.details?.playbook || "N/A"}
+                {action.details?.playbook ||
+                  (action.details?.playbookId != null
+                    ? `Playbook #${action.details.playbookId}`
+                    : action.details?.mode === "MANUAL" ? "Not applicable (manual)" : "Unknown")}
               </p>
 
               <p>
                 <strong>Simulated:</strong>{" "}
-
-                {action.firewallIntegrationId
-                  ? "Firewall execution record"
-                  : action.details?.simulated === false
-                  ? "No - Real action"
+                {action.details?.simulated === false
+                  ? (action.firewallIntegrationId ? "No - Real firewall action" : "No - Real action")
                   : action.details?.simulated === true
                     ? "Yes - Simulation"
                     : "Unknown"}
